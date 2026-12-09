@@ -3,15 +3,101 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OneWattLab</title>
-  <meta http-equiv="refresh" content="0; url=songbird/">
-  <link rel="canonical" href="https://onewattlab.github.io/songbird/">
+  <title>OneWattLab: small apps and games</title>
+  <meta name="description" content="OneWattLab makes small, carefully made apps and games: Songbird, a music player for the music you own, and Cave Dive, a pixel-art cave-diving game. No ads, no tracking.">
+  <link rel="canonical" href="https://onewattlab.github.io/">
   <link rel="icon" type="image/png" sizes="32x32" href="songbird/images/icon-32.png">
+  <meta name="theme-color" content="#0a0e22">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="OneWattLab">
+  <meta property="og:description" content="Small apps and games, made with care. No ads, no tracking.">
+  <meta property="og:url" content="https://onewattlab.github.io/">
+  <link rel="preload" href="fonts/urbanist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <style>
+    /* the OneWattLab home page: one card per project */
+    .owl-hero { padding: 96px 0 24px; text-align: center; }
+    .owl-hero h1 { font-size: clamp(44px, 7vw, 76px); line-height: 1.02; margin: 0 0 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .owl-hero h1 span { color: var(--teal-light); }
+    .owl-hero .lede { margin-inline: auto; }
+    .projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+    .project { display: flex; flex-direction: column; gap: 14px; background: var(--surface); border: 1px solid var(--surface-line); border-radius: var(--radius); padding: 30px; }
+    .project .head { display: flex; align-items: center; gap: 16px; }
+    .project .head img { width: 64px; height: 64px; border-radius: 22%; }
+    .project .head img.round { border-radius: 50%; }
+    .project h2 { font-size: 30px; margin: 0; }
+    .project .kind { margin: 0; color: var(--teal); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; font-size: 13px; }
+    .project p { margin: 0; color: var(--muted); }
+    .project .shot { border-radius: 14px; overflow: hidden; aspect-ratio: 16 / 9; background: #0b0a12; }
+    .project .shot img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+    .project .shot img.pixel { image-rendering: pixelated; object-position: center 42%; }
+    .project .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto; padding-top: 6px; }
+    .project .button { padding: 11px 20px; font-size: 16px; }
+    .button.quiet { background: transparent; color: var(--text); border: 1px solid var(--surface-line); box-shadow: none; }
+    .button.quiet:hover { color: var(--text); background: var(--surface); }
+    @media (max-width: 860px) { .projects { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body>
-  <main class="policy"><div class="wrap">
-    <p>OneWattLab makes <a href="songbird/">Songbird</a>, a music player for the music you own.</p>
-  </div></main>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./">OneWattLab</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="songbird/">Songbird</a>
+      <a href="cave-dive/">Cave Dive</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="owl-hero">
+    <div class="wrap">
+      <h1>Small apps,<br><span>made with care.</span></h1>
+      <p class="lede">OneWattLab makes apps and games that do one thing well. No ads, no accounts, no tracking.</p>
+    </div>
+  </section>
+
+  <section style="padding-top: 24px">
+    <div class="wrap projects">
+      <article class="project">
+        <div class="head">
+          <img class="round" src="songbird/images/icon-192.png" alt="">
+          <div><p class="kind">Android app</p><h2>Songbird</h2></div>
+        </div>
+        <div class="shot"><img src="songbird/images/phone-home.webp" alt="Songbird's home screen" loading="lazy"></div>
+        <p>A music player for the music you own. Point it at your music folder for a beautiful library, with mixes made from your music, synced lyrics and listening stats.</p>
+        <div class="links">
+          <a class="button" href="songbird/">About Songbird</a>
+          <a class="button quiet" href="songbird/privacy/">Privacy</a>
+        </div>
+      </article>
+
+      <article class="project">
+        <div class="head">
+          <img src="cave-dive/images/icon-192.png" alt="" style="image-rendering: pixelated">
+          <div><p class="kind">Game</p><h2>Cave Dive</h2></div>
+        </div>
+        <div class="shot"><img class="pixel" src="cave-dive/images/crystal.webp" alt="A miner with a lantern in a crystal cave" loading="lazy"></div>
+        <p>A pixel-art cave-diving game for your phone. Grab the gems, but every one weighs you down, and your lamp won't last forever. Get back out alive.</p>
+        <div class="links">
+          <a class="button" href="cave-dive/play/">Play in your browser</a>
+          <a class="button quiet" href="cave-dive/">About Cave Dive</a>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>OneWattLab · <a href="mailto:onewattlab@gmail.com">onewattlab@gmail.com</a></p>
+    <nav aria-label="Footer">
+      <a href="songbird/">Songbird</a>
+      <a href="cave-dive/">Cave Dive</a>
+    </nav>
+  </div>
+</footer>
+
 </body>
 </html>
