@@ -1,0 +1,18 @@
+/* PrintMe's colours: the app's orange (#E8590C) on the warm dark of its dark theme. Loaded after ../style.css. */
+:root {
+  --bg-top: #140d0a;
+  --bg-bottom: #2a140a;
+  --muted: #c9b5aa;
+  --teal: #f26a1b;          /* accent (the shared stylesheet calls it teal) */
+  --teal-light: #ffb48a;
+  --text: #faf4f0;
+}
+body { background: linear-gradient(180deg, var(--bg-top) 0%, #1d110c 45%, var(--bg-bottom) 100%) fixed; }
+.nav { background: rgba(20, 13, 10, 0.72); }
+.button, .nav-links .button, .button:hover { color: #2a1206; }
+.button { box-shadow: 0 10px 30px -10px rgba(232, 89, 12, 0.7); }
+.button:hover { background: #ff7f33; box-shadow: 0 14px 34px -10px rgba(232, 89, 12, 0.85); }
+.hero-icon { box-shadow: 0 12px 40px -12px rgba(232, 89, 12, 0.8); }
+.policy p, .policy li { color: #e6d9d2; }
+.hero::before { background: radial-gradient(closest-side, rgba(232, 89, 12, 0.38), transparent 70%); }
+.feature .media::before { background: radial-gradient(closest-side, rgba(232, 89, 12, 0.3), transparent 75%); }
