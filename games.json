@@ -1,0 +1,39 @@
+{
+  "games": [
+    {
+      "id": "canary",
+      "name": "Canary",
+      "kind": "Game",
+      "blurb": "Pixel-art cave diving. Grab the gems, free the caged canary, and get back out alive.",
+      "icon": "https://onewattlab.github.io/canary/images/icon-192.png",
+      "pixel": true,
+      "play": "https://play.google.com/store/apps/details?id=com.onewattlab.canary",
+      "web": "https://onewattlab.github.io/canary/play/"
+    },
+    {
+      "id": "hitch",
+      "name": "Hitch",
+      "kind": "Game",
+      "blurb": "Reverse a truck and trailer into tight spots. Steer one way and the trailer swings the other.",
+      "icon": "https://onewattlab.github.io/hitch/images/icon-192.png",
+      "play": "https://play.google.com/store/apps/details?id=com.onewattlab.hitch",
+      "web": "https://onewattlab.github.io/hitch/play/"
+    },
+    {
+      "id": "songbird",
+      "name": "Songbird",
+      "kind": "App",
+      "blurb": "A music player for the music you own, with mixes, synced lyrics and listening stats.",
+      "icon": "https://onewattlab.github.io/songbird/images/icon-192.png",
+      "play": "https://play.google.com/store/apps/details?id=com.onewattlab.songbird"
+    },
+    {
+      "id": "printme",
+      "name": "PrintMe",
+      "kind": "App",
+      "blurb": "Two or four pages to a sheet, printed straight to the printer on your Wi-Fi.",
+      "icon": "https://onewattlab.github.io/printme/images/icon-192.png",
+      "play": "https://play.google.com/store/apps/details?id=com.onewattlab.printme"
+    }
+  ]
+}
