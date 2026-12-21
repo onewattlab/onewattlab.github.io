@@ -1,8 +1,8 @@
-// Drift: offline cache for this build (20261222114547)
-const CACHE = 'drift-20261222114547';
+// Drift: offline cache for this build (20261222114747)
+const CACHE = 'drift-20261222114747';
 const FILES = [
   './',
-  './assets/index-CJABK5Oj.js',
+  './assets/index-6UfMYAjU.js',
   './fonts/JosefinSans.ttf',
   './icons/icon-180.png',
   './icons/icon-192.png',
