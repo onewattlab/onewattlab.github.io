@@ -1,8 +1,8 @@
-// Akari: offline cache for this build (20261222120110)
-const CACHE = 'drift-20261222120110';
+// Akari: offline cache for this build (20261222120158)
+const CACHE = 'drift-20261222120158';
 const FILES = [
   './',
-  './assets/index-94i3J0lr.js',
+  './assets/index-B_hVfqcF.js',
   './fonts/JosefinSans.ttf',
   './icons/icon-180.png',
   './icons/icon-192.png',
