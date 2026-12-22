@@ -27,6 +27,7 @@ img { display: block; max-width: 100%; }
 .tagline { margin: 14px 0 0; font-size: clamp(19px, 2.4vw, 24px); color: var(--glow-soft); letter-spacing: 0.18em; }
 .lede { max-width: 34em; margin: 22px 0 28px; font-size: 20px; color: var(--text); }
 .soon { display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 999px; border: 1px solid rgba(255, 210, 166, 0.45); color: var(--glow); font-weight: 400; letter-spacing: 0.12em; }
+.soon.play { background: var(--glow); color: #1b1f3a; text-decoration: none; margin: 0 10px 10px 0; }
 .soon svg { width: 18px; height: 18px; }
 .hero-text { max-width: 640px; }
 @media (min-width: 900px) { .hero-text { margin-left: auto; } .hero::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(270deg, rgba(20, 23, 44, 0.45) 0%, rgba(20, 23, 44, 0) 55%); } }
