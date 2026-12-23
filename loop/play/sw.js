@@ -1,16 +1,16 @@
-// Loop: offline cache for this build (20261223204939). Other games share this site, so only ever touch caches named loop-
-const CACHE = 'loop-20261223204939';
+// Loop: offline cache for this build (20261223220517). Other games share this site, so only ever touch caches named loop-
+const CACHE = 'loop-20261223220517';
 const FILES = [
   './',
   './assets/cabin-latin-ext-wght-normal-CiC-id32.woff2',
   './assets/cabin-latin-wght-normal-DZW_uTKI.woff2',
   './assets/cabin-vietnamese-wght-normal-Ccotw_Ab.woff2',
-  './assets/index-B4Ff72TD.js',
+  './assets/index-CZ6BTqdX.js',
   './assets/index-t3UCobd5.css',
-  './assets/web-8OkdN45G.js',
-  './assets/web-C9FduajG.js',
-  './assets/web-MD7RIqtL.js',
-  './assets/web-ODOwJadF.js',
+  './assets/web-CC6lGceN.js',
+  './assets/web-CF0NCV9K.js',
+  './assets/web-FklIcD4M.js',
+  './assets/web-qOfrcqm7.js',
   './font-licence.txt',
   './icons/icon-180.png',
   './icons/icon-192.png',
