@@ -18,6 +18,22 @@
       "icon": "https://onewattlab.github.io/hitch/images/icon-192.png",
       "play": "https://play.google.com/store/apps/details?id=com.onewattlab.hitch",
       "web": "https://onewattlab.github.io/hitch/play/"
+    },
+    {
+      "id": "loop",
+      "name": "Loop",
+      "kind": "Game",
+      "blurb": "Stretch your bus lines around sixteen little cities and keep everyone moving as the crowds grow.",
+      "icon": "https://onewattlab.github.io/loop/images/icon-192.png",
+      "web": "https://onewattlab.github.io/loop/play/"
+    },
+    {
+      "id": "akari",
+      "name": "Akari",
+      "kind": "Game",
+      "blurb": "A fox spirit carries a lantern's light down the hills to the sea. A calm, gliding journey.",
+      "icon": "https://onewattlab.github.io/akari/images/icon-192.png",
+      "web": "https://onewattlab.github.io/akari/play/"
     }
   ]
 }
