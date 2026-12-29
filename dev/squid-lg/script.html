@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#17121a">
+<title>What the Squid script does</title>
+<link rel="icon" href="./squid.svg">
+<style>
+@font-face { font-family: Bricolage; src: url(./bricolage.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Figtree; src: url(./figtree.woff2) format('woff2'); font-weight: 300 900; font-display: swap; }
+:root { --ink: #f3eee9; --soft: #c0b6b4; --night: #17121a; --lamp: #ffd36b; --well: #241d28; --line: rgba(243,238,233,.16); }
+* { box-sizing: border-box; } html { background: var(--night); color: var(--ink); font: 400 18px/1.6 Figtree, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+body { max-width: 720px; margin: 0 auto; padding: 56px 24px 96px; } h1, h2 { font-family: Bricolage, Figtree, sans-serif; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+header img { display: block; width: 56px; height: 56px; margin-bottom: 20px; } h1 { font-size: clamp(36px, 8vw, 54px); margin: 0 0 14px; } h2 { font-size: 26px; margin: 0 0 8px; } h2:focus { outline: none; } p { margin: 0 0 14px; max-width: 62ch; } .soft { color: var(--soft); }
+a { color: var(--lamp); text-underline-offset: 3px; } b { font-weight: 650; } ul, .do { margin: 0 0 14px; padding-left: 22px; } li { margin: 6px 0; }
+.steps { list-style: none; counter-reset: s; margin: 48px 0 56px; padding: 0; } .steps > li { counter-increment: s; position: relative; margin: 0; padding: 28px 0 22px 60px; border-top: 1px solid var(--line); } .steps > li::before { content: counter(s); position: absolute; left: 0; top: 23px; font: 700 34px/1.1 Bricolage, sans-serif; color: var(--lamp); }
+.cmd { margin: 16px 0; border-radius: 10px; background: var(--well); overflow: hidden; } .cmd code { display: block; padding: 18px 20px; font: 15px/1.6 ui-monospace, Consolas, Menlo, monospace; overflow-wrap: anywhere; user-select: all; }
+button { font: 650 17px Figtree, sans-serif; min-height: 48px; padding: 0 24px; border: 0; border-radius: 10px; background: var(--lamp); color: var(--night); cursor: pointer; } button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+kbd { font: inherit; font-weight: 650; padding: 1px 8px; border: 1px solid var(--line); border-radius: 6px; } .at { font-weight: 650; overflow-wrap: anywhere; } section { margin-top: 48px; } details { border-top: 1px solid var(--line); padding: 14px 0; } details:last-child { border-bottom: 1px solid var(--line); } summary { cursor: pointer; font-weight: 650; } details p { margin: 10px 0 4px; }
+[hidden] { display: none; } @media (max-width: 520px) { .steps > li { padding-left: 0; } .steps > li::before { position: static; display: block; margin-bottom: 6px; } }
+.c { color: #a3969f; } .s { color: #a8d8a0; } .v { color: #ffd36b; } .k { color: #f2a48c; } .f { color: #8fc7e8; } .o { color: #cdb4ea; }
+/* One step at a time. Without the script, or when asked, all of them are on the page */
+nav.way { margin: 40px 0 0; } .track { position: relative; height: 74px; margin: 0 20px; } .track::before, .track i { content: ''; position: absolute; left: 0; bottom: 14px; height: 4px; border-radius: 2px; background: var(--line); width: 100%; } .track i { background: var(--lamp); width: calc(var(--at) * 100%); transition: width .7s cubic-bezier(.3,.7,.2,1); }
+.track button { position: absolute; bottom: -6px; left: calc(var(--n) * 100%); width: 44px; min-height: 44px; margin-left: -22px; padding: 0; background: none; border-radius: 50%; } .track button::before { content: ''; display: block; width: 16px; height: 16px; margin: auto; border-radius: 50%; background: var(--night); border: 3px solid #6d6269; } .track button.done::before, .track button.now::before { background: var(--lamp); border-color: var(--lamp); }
+.swim { position: absolute; bottom: 26px; left: calc(var(--at) * 100%); width: 46px; margin-left: -23px; transition: left .7s cubic-bezier(.3,.7,.2,1); pointer-events: none; } .swim img { display: block; width: 46px; height: 46px; animation: bob 3.2s ease-in-out infinite; } .swim.go img { animation: dash .7s cubic-bezier(.3,.7,.2,1); } .swim.go.back img { animation-name: dashback; }
+@keyframes bob { 50% { transform: translateY(-5px); } } @keyframes dash { 25% { transform: rotate(68deg) scale(.86,1.18); } 75% { transform: rotate(60deg) scale(.95,1.06); } } @keyframes dashback { 25% { transform: rotate(-68deg) scale(.86,1.18); } 75% { transform: rotate(-60deg) scale(.95,1.06); } }
+.count { margin: 18px 0 0; color: var(--soft); } .one .steps { margin: 6px 0 0; } .one .steps > li { display: none; padding: 0; border: 0; } .one .steps > li::before { display: none; } .one .steps > li.now { display: block; animation: in .45s ease-out; } .one .steps h2 { font-size: clamp(30px, 6vw, 40px); margin-bottom: 14px; } @keyframes in { from { opacity: 0; transform: translateY(10px); } }
+.one .more { display: none; } .one[data-step="4"] .trouble, .one[data-step="5"] .after, .one[data-step="update"] .after, .one[data-step="update"] .trouble { display: block; } .one[data-step="update"] .steps, .one[data-step="update"] .count { display: none; } .one:not([data-step="1"]) header p { display: none; } .one:not([data-step="1"]) header img { display: none; } .one:not([data-step="1"]) h1 { font-size: 24px; margin: 0; color: var(--soft); } .one:not([data-step="1"]) .way { margin-top: 20px; }
+.move { display: flex; align-items: center; margin: 30px 0 0; } .move button { margin-right: 12px; } button.quiet { background: var(--well); color: var(--ink); } button.link { min-height: 44px; padding: 0; background: none; color: var(--lamp); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; } .foot { display: flex; flex-wrap: wrap; margin: 34px 0 0; padding-top: 14px; border-top: 1px solid var(--line); } .foot button { margin-right: 28px; } html:not(.one) .only-one, html:not(.js) .js-only { display: none; }
+.tv { margin: 20px 0; padding: 12px 12px 0; border-radius: 12px; background: #0c090d; box-shadow: inset 0 0 0 2px #3a303f; max-width: 480px; } .tv > div { padding: 16px 20px; border-radius: 4px; background: var(--well); font-size: 16px; } .tv p { display: flex; justify-content: space-between; margin: 0; padding: 7px 0; } .tv b { color: var(--lamp); } .tv::after { content: ''; display: block; width: 72px; height: 12px; margin: 0 auto; border-bottom: 3px solid #3a303f; } figcaption { margin: 10px 0 0; color: var(--soft); font-size: 15px; } figure { margin: 0; }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+
+body { max-width: 860px; } .facts { list-style: none; margin: 32px 0; padding: 0; } .facts li { margin: 0; padding: 14px 0; border-top: 1px solid var(--line); } .facts li:last-child { border-bottom: 1px solid var(--line); } .part { margin-top: 40px; } .part p { margin-bottom: 12px; }
+pre { margin: 0; padding: 18px 20px; border-radius: 10px; background: var(--well); overflow-x: auto; font: 14px/1.65 ui-monospace, Consolas, Menlo, monospace; tab-size: 2; } pre:focus-visible { outline: 3px solid var(--lamp); }
+</style>
+</head>
+<body>
+<header><img src="./squid.svg" alt=""><h1>What the script does</h1>
+<p>It copies Squid from this website to your TV, installs it, and opens it. This is all of it, in the order it runs.</p></header>
+<ul class="facts">
+<li><b>Uses only what comes with Windows.</b> It doesn’t install anything on your PC.</li>
+<li><b>Changes no Windows settings.</b> It doesn’t need an administrator.</li>
+<li><b>Connects to three places.</b> This website for Squid, your TV, and LG to extend Developer Mode.</li>
+<li><b>Keeps one small folder.</b> Squid-LG holds your TV’s address and its key, so that updating is quicker. You can delete it at any time.</li>
+</ul>
+<section class="part"><h2>Settings</h2><p>Where Squid comes from, which version this is, and the fingerprint the download must match.</p><pre tabindex="0"><code><span class="v">$from</span>    = <span class="s">'https://onewattlab.github.io/dev/squid-lg'</span>
+<span class="v">$version</span> = <span class="s">'0.28.1'</span>
+<span class="v">$sum</span>     = <span class="s">'D5B5F25DBE47665F10BF26E61FFD8A93EA0B9EB21B62032DA75EA191337D14D2'</span>
+<span class="v">$id</span>      = <span class="s">'com.onewattlab.squid'</span>
+<span class="v">$dir</span>     = <span class="f">Join-Path</span> <span class="v">$env:LOCALAPPDATA</span> <span class="s">'Squid-LG'</span>
+<span class="v">$tools</span>   = <span class="f">Join-Path</span> <span class="v">$env:SystemRoot</span> <span class="s">'System32\OpenSSH'</span>
+<span class="v">$temp</span>    = <span class="s">'/media/developer/temp/squid.ipk'</span>
+<span class="v">$ErrorActionPreference</span> = <span class="s">'Stop'</span>
+<span class="v">$ProgressPreference</span>    = <span class="s">'SilentlyContinue'</span></code></pre></section>
+<section class="part"><h2>Messages</h2><p>How it talks to you, and how it stops when something is wrong.</p><pre tabindex="0"><code><span class="k">function</span> <span class="f">Say</span>(<span class="v">$text</span>) { <span class="f">Write-Host</span> <span class="s">"  $text"</span> }
+
+<span class="k">function</span> <span class="f">Stop-With</span>(<span class="v">$text</span>, <span class="v">$detail</span>) {
+  <span class="k">if</span> (<span class="v">$detail</span>) { <span class="v">$text</span> += <span class="s">"`n  ("</span> + <span class="s">"$detail"</span>.Trim() + <span class="s">')'</span> }
+  <span class="k">throw</span> <span class="v">$text</span>
+}</code></pre></section>
+<section class="part"><h2>Talking to the TV</h2><p>Runs Windows’ own ssh program, the standard way to send commands and files to another device. The older options are there because that is what LG TVs understand.</p><pre tabindex="0"><code><span class="k">function</span> <span class="f">Run</span>(<span class="v">$program</span>, <span class="v">$arguments</span>, <span class="v">$in</span>, <span class="v">$seconds</span> = 60, <span class="v">$until</span>) {
+  <span class="f">Set-Content</span> <span class="o">-Path</span> <span class="s">"$dir\none"</span> <span class="o">-Value</span> <span class="v">$null</span>
+  <span class="k">if</span> (-not <span class="v">$in</span>) { <span class="v">$in</span> = <span class="s">"$dir\none"</span> }
+
+  <span class="v">$start</span> = @{
+    FilePath               = <span class="f">Join-Path</span> <span class="v">$tools</span> <span class="v">$program</span>
+    ArgumentList           = <span class="v">$arguments</span>
+    WorkingDirectory       = <span class="v">$dir</span>
+    RedirectStandardInput  = <span class="v">$in</span>
+    RedirectStandardOutput = <span class="s">"$dir\out"</span>
+    RedirectStandardError  = <span class="s">"$dir\err"</span>
+    NoNewWindow            = <span class="v">$true</span>
+    PassThru               = <span class="v">$true</span>
+  }
+  <span class="v">$p</span>    = <span class="f">Start-Process</span> @start
+  <span class="v">$null</span> = <span class="v">$p</span>.Handle
+  <span class="v">$end</span>  = (<span class="f">Get-Date</span>).AddSeconds(<span class="v">$seconds</span>)
+
+  <span class="k">while</span> (-not <span class="v">$p</span>.WaitForExit(300)) {
+    <span class="k">if</span> (<span class="v">$until</span>) {
+      <span class="v">$said</span> = <span class="f">Get-Content</span> <span class="o">-Path</span> <span class="s">"$dir\out"</span> <span class="o">-Raw</span> <span class="o">-ErrorAction</span> SilentlyContinue
+      <span class="k">if</span> (<span class="v">$said</span> <span class="o">-match</span> <span class="v">$until</span>) { <span class="k">break</span> }
+    }
+    <span class="k">if</span> ((<span class="f">Get-Date</span>) <span class="o">-gt</span> <span class="v">$end</span>) { <span class="k">break</span> }
+  }
+
+  <span class="v">$code</span> = 1
+  <span class="k">if</span> (<span class="v">$p</span>.HasExited) { <span class="v">$p</span>.WaitForExit(); <span class="v">$code</span> = <span class="v">$p</span>.ExitCode }
+  <span class="k">else</span> { <span class="v">$p</span>.Kill(); <span class="v">$p</span>.WaitForExit() }
+
+  [pscustomobject]@{
+    Code = <span class="v">$code</span>
+    Out  = [string](<span class="f">Get-Content</span> <span class="o">-Path</span> <span class="s">"$dir\out"</span> <span class="o">-Raw</span>)
+    Err  = [string](<span class="f">Get-Content</span> <span class="o">-Path</span> <span class="s">"$dir\err"</span> <span class="o">-Raw</span>)
+  }
+}
+
+<span class="k">function</span> <span class="f">Tv</span>(<span class="v">$command</span>, <span class="v">$in</span>, <span class="v">$seconds</span> = 60, <span class="v">$until</span>) {
+  <span class="v">$options</span> = @(
+    <span class="s">'BatchMode=yes'</span>
+    <span class="s">'ConnectTimeout=10'</span>
+    <span class="s">'IdentitiesOnly=yes'</span>
+    <span class="s">'LogLevel=ERROR'</span>
+    <span class="s">'StrictHostKeyChecking=no'</span>
+    <span class="s">'UserKnownHostsFile=known'</span>
+    <span class="s">'HostKeyAlgorithms=+ssh-rsa'</span>
+    <span class="s">'PubkeyAcceptedKeyTypes=+ssh-rsa'</span>
+    <span class="s">'KexAlgorithms=+diffie-hellman-group14-sha1,diffie-hellman-group1-sha1'</span>
+  )
+  <span class="v">$all</span> = (<span class="v">$options</span> | ForEach-Object { <span class="s">"-o $_"</span> }) <span class="o">-join</span> <span class="s">' '</span>
+  <span class="v">$say</span> = <span class="v">$command</span>.Replace(<span class="s">'"'</span>, <span class="s">'\"'</span>)
+  <span class="f">Remove-Item</span> <span class="s">"$dir\known"</span> <span class="o">-ErrorAction</span> SilentlyContinue
+  <span class="f">Run</span> <span class="s">'ssh.exe'</span> <span class="s">"-F none -i key -p 9922 $all prisoner@$tv `"$say`""</span> <span class="v">$in</span> <span class="v">$seconds</span> <span class="v">$until</span>
+}
+
+<span class="k">function</span> <span class="f">Test-Tv</span> {
+  <span class="v">$c</span> = <span class="f">New-Object</span> Net.Sockets.TcpClient
+  <span class="k">try</span> { <span class="v">$c</span>.ConnectAsync(<span class="v">$tv</span>, 9922).Wait(4000) <span class="o">-and</span> <span class="v">$c</span>.Connected }
+  <span class="k">catch</span> { <span class="v">$false</span> }
+  <span class="k">finally</span> { <span class="v">$c</span>.Close() }
+}
+
+<span class="k">try</span> {</code></pre></section>
+<section class="part"><h2>Getting ready</h2><p>Checks that Windows has OpenSSH, and makes one small folder of its own.</p><pre tabindex="0"><code><span class="f">Write-Host</span> <span class="s">"`n  Squid $version for LG TVs`n"</span> <span class="o">-ForegroundColor</span> Yellow
+<span class="k">if</span> (-not (<span class="f">Test-Path</span> <span class="s">"$tools\ssh.exe"</span>)) {
+  <span class="f">Stop-With</span> <span class="s">"This PC is missing Windows' OpenSSH Client. Open Settings, search for Optional features, add OpenSSH Client, then run this again."</span>
+}
+<span class="v">$null</span> = <span class="f">New-Item</span> <span class="o">-ItemType</span> Directory <span class="o">-Force</span> <span class="o">-Path</span> <span class="v">$dir</span></code></pre></section>
+<section class="part"><h2>Finding your TV</h2><p>Asks for the TV’s address, and remembers it for next time.</p><pre tabindex="0"><code><span class="v">$last</span> = <span class="s">''</span>
+<span class="k">if</span> (<span class="f">Test-Path</span> <span class="s">"$dir\tv.txt"</span>) { <span class="v">$last</span> = (<span class="f">Get-Content</span> <span class="s">"$dir\tv.txt"</span> <span class="o">-Raw</span>).Trim() }
+<span class="v">$ask</span> = <span class="s">"  TV's IP address, from the Developer Mode app"</span>
+<span class="k">if</span> (<span class="v">$last</span>) { <span class="v">$ask</span> = <span class="s">"  TV's IP address (Enter for $last)"</span> }
+
+<span class="v">$tv</span> = (<span class="f">Read-Host</span> <span class="v">$ask</span>).Trim()
+<span class="k">if</span> (-not <span class="v">$tv</span>) { <span class="v">$tv</span> = <span class="v">$last</span> }
+<span class="k">if</span> (<span class="v">$tv</span> <span class="o">-notmatch</span> <span class="s">'^\d{1,3}(\.\d{1,3}){3}$'</span>) {
+  <span class="f">Stop-With</span> <span class="s">'That is not an IP address. It looks like 192.168.1.20.'</span>
+}
+
+<span class="f">Say</span> <span class="s">'Looking for the TV...'</span>
+<span class="k">if</span> (-not (<span class="f">Test-Tv</span>)) {
+  <span class="f">Stop-With</span> <span class="s">"No answer from $tv. Check that the TV is on, Dev Mode Status is ON, and this PC is on the same network."</span>
+}</code></pre></section>
+<section class="part"><h2>Being let in</h2><p>Your TV gives out a key, and the passphrase on its screen unlocks it. The key only works on your TV. It stays on this PC, so updating doesn’t ask again.</p><pre tabindex="0"><code><span class="v">$in</span> = <span class="v">$false</span>
+<span class="k">if</span> (<span class="v">$tv</span> <span class="o">-eq</span> <span class="v">$last</span> <span class="o">-and</span> (<span class="f">Test-Path</span> <span class="s">"$dir\key"</span>)) {
+  <span class="v">$in</span> = (<span class="f">Tv</span> <span class="s">'echo squid'</span>).Out <span class="o">-match</span> <span class="s">'squid'</span>
+}
+
+<span class="k">if</span> (-not <span class="v">$in</span>) {
+  <span class="v">$pass</span> = (<span class="f">Read-Host</span> <span class="s">'  Passphrase, from the Developer Mode app'</span>).Trim()
+  <span class="k">if</span> (<span class="v">$pass</span> <span class="o">-notmatch</span> <span class="s">'^[A-Za-z0-9]{4,32}$'</span>) {
+    <span class="f">Stop-With</span> <span class="s">'The passphrase is the six letters and numbers in the Developer Mode app.'</span>
+  }
+
+  <span class="k">try</span> { <span class="v">$key</span> = [string](<span class="f">New-Object</span> Net.WebClient).DownloadString(<span class="s">"http://${tv}:9991/webos_rsa"</span>) }
+  <span class="k">catch</span> { <span class="f">Stop-With</span> <span class="s">'The TV did not give its key. Turn Key Server ON in the Developer Mode app, then run this again.'</span> }
+  <span class="k">if</span> (<span class="v">$key</span> <span class="o">-notmatch</span> <span class="s">'PRIVATE KEY'</span>) {
+    <span class="f">Stop-With</span> <span class="s">'The TV did not give its key. Turn Key Server OFF and ON again, then run this again.'</span>
+  }
+
+  <span class="f">Remove-Item</span> <span class="s">"$dir\key"</span> <span class="o">-Force</span> <span class="o">-ErrorAction</span> SilentlyContinue
+  [IO.File]::WriteAllText(<span class="s">"$dir\key"</span>, <span class="v">$key</span>.Replace(<span class="s">"`r"</span>, <span class="s">''</span>).Trim() + <span class="s">"`n"</span>)
+  <span class="k">if</span> ((<span class="f">Run</span> <span class="s">'ssh-keygen.exe'</span> <span class="s">"-p -P `"$pass`" -N `"`" -f key"</span>).Code <span class="o">-ne</span> 0) {
+    <span class="f">Remove-Item</span> <span class="s">"$dir\key"</span> <span class="o">-Force</span>
+    <span class="f">Stop-With</span> <span class="s">'That passphrase did not work. Capital and small letters matter.'</span>
+  }
+
+  <span class="v">$try</span> = <span class="f">Tv</span> <span class="s">'echo squid'</span>
+  <span class="k">if</span> (<span class="v">$try</span>.Out <span class="o">-notmatch</span> <span class="s">'squid'</span>) {
+    <span class="f">Remove-Item</span> <span class="s">"$dir\key"</span> <span class="o">-Force</span>
+    <span class="f">Stop-With</span> <span class="s">'The TV did not let this PC in. Turn Key Server OFF and ON again, then run this again.'</span> <span class="v">$try</span>.Err
+  }
+  <span class="f">Set-Content</span> <span class="o">-Path</span> <span class="s">"$dir\tv.txt"</span> <span class="o">-Value</span> <span class="v">$tv</span>
+}</code></pre></section>
+<section class="part"><h2>Downloading Squid</h2><p>Goes no further unless the file is exactly the one that was published.</p><pre tabindex="0"><code><span class="f">Say</span> <span class="s">'Downloading Squid...'</span>
+<span class="v">$app</span> = <span class="s">"$dir\Squid-LG.ipk"</span>
+<span class="f">Invoke-WebRequest</span> <span class="o">-UseBasicParsing</span> <span class="o">-Uri</span> <span class="s">"$from/Squid-LG.ipk?v=$version"</span> <span class="o">-OutFile</span> <span class="v">$app</span>
+<span class="k">if</span> ((<span class="f">Get-FileHash</span> <span class="v">$app</span> <span class="o">-Algorithm</span> SHA256).Hash <span class="o">-ne</span> <span class="v">$sum</span>) {
+  <span class="f">Stop-With</span> <span class="s">'The download is not complete, or a new version is just coming out. Try again in 10 minutes.'</span>
+}</code></pre></section>
+<section class="part"><h2>Sending it to the TV</h2><p>Copies the file over, then checks that it arrived in one piece.</p><pre tabindex="0"><code><span class="f">Say</span> <span class="s">'Sending it to the TV...'</span>
+<span class="v">$sent</span> = <span class="f">Tv</span> <span class="s">"/bin/mkdir -p /media/developer/temp &amp;&amp; /bin/cat &gt; $temp"</span> <span class="v">$app</span> 180
+<span class="v">$md5</span>  = (<span class="f">Get-FileHash</span> <span class="v">$app</span> <span class="o">-Algorithm</span> MD5).Hash
+<span class="k">if</span> ((<span class="f">Tv</span> <span class="s">"/usr/bin/md5sum $temp"</span>).Out <span class="o">-notmatch</span> <span class="v">$md5</span>) {
+  <span class="f">Stop-With</span> <span class="s">'It did not arrive on the TV in one piece. Run this again.'</span> <span class="v">$sent</span>.Err
+}</code></pre></section>
+<section class="part"><h2>Installing it</h2><p>Asks the TV’s own installer to do it, the same way LG’s developer tools do.</p><pre tabindex="0"><code><span class="f">Say</span> <span class="s">'Installing...'</span>
+<span class="v">$install</span> = <span class="s">'/usr/bin/luna-send-pub -i luna://com.webos.appInstallService/dev/install'</span>
+<span class="v">$what</span>    = <span class="s">'{"id":"com.ares.defaultName","ipkUrl":"'</span> + <span class="v">$temp</span> + <span class="s">'","subscribe":true}'</span>
+<span class="v">$over</span>    = <span class="s">'"state"\s*:\s*"[^"]*(installed|SUCCESS|FAILED)|"returnValue"\s*:\s*false'</span>
+<span class="v">$r</span>       = <span class="f">Tv</span> <span class="s">"$install '$what'"</span> <span class="v">$null</span> 180 <span class="v">$over</span>
+<span class="v">$null</span>    = <span class="f">Tv</span> <span class="s">"/bin/rm -f $temp"</span>
+
+<span class="k">if</span> (<span class="v">$r</span>.Out <span class="o">-notmatch</span> <span class="s">'"state"\s*:\s*"[^"]*(installed|SUCCESS)'</span>) {
+  <span class="v">$why</span> = <span class="s">''</span>
+  <span class="k">if</span> (<span class="v">$r</span>.Out <span class="o">-match</span> <span class="s">'"(?:reason|errorText)"\s*:\s*"([^"]+)"'</span>) { <span class="v">$why</span> = <span class="v">$Matches</span>[1] }
+  <span class="f">Stop-With</span> <span class="s">'The TV did not install it. Restart the TV and run this again.'</span> <span class="v">$why</span>
+}</code></pre></section>
+<section class="part"><h2>Opening it</h2><p>Opens Squid, with the server address filled in if your link had one.</p><pre tabindex="0"><code><span class="v">$with</span> = <span class="s">'{}'</span>
+<span class="k">if</span> (<span class="s">"$squid"</span> <span class="o">-match</span> <span class="s">'^([\w.:/%-]+)(?:\|([\w.:/%-]+))?$'</span>) {
+  <span class="v">$with</span> = <span class="s">'{"at":"'</span> + <span class="v">$Matches</span>[1] + <span class="s">'","ask":"'</span> + <span class="v">$Matches</span>[2] + <span class="s">'"}'</span>
+}
+<span class="v">$open</span> = <span class="s">'/usr/bin/luna-send-pub -n 1 luna://com.webos.applicationManager/launch'</span>
+<span class="v">$null</span> = <span class="f">Tv</span> (<span class="s">"$open '"</span> + <span class="s">'{"id":"'</span> + <span class="v">$id</span> + <span class="s">'","params":'</span> + <span class="v">$with</span> + <span class="s">"}'"</span>) <span class="v">$null</span> 20</code></pre></section>
+<section class="part"><h2>Extending Developer Mode</h2><p>Asks LG to start the time again, like EXTEND in the Developer Mode app.</p><pre tabindex="0"><code>  <span class="v">$more</span>  = <span class="v">$false</span>
+  <span class="v">$token</span> = (<span class="f">Tv</span> <span class="s">'/bin/cat /var/luna/preferences/devmode_enabled'</span>).Out.Trim()
+  <span class="k">if</span> (<span class="v">$token</span> <span class="o">-match</span> <span class="s">'^[0-9A-Za-z]{8,}$'</span>) {
+    <span class="k">try</span> {
+      <span class="v">$lg</span>   = <span class="s">"https://developer.lge.com/secure/ResetDevModeSession.dev?sessionToken=$token"</span>
+      <span class="v">$more</span> = (<span class="f">Invoke-RestMethod</span> <span class="o">-UseBasicParsing</span> <span class="o">-TimeoutSec</span> 15 <span class="o">-Uri</span> <span class="v">$lg</span>).result <span class="o">-eq</span> <span class="s">'success'</span>
+    } <span class="k">catch</span> { }
+  }
+
+  <span class="f">Write-Host</span> <span class="s">"`n  Done. Squid $version is on your TV."</span> <span class="o">-ForegroundColor</span> Green
+  <span class="k">if</span> (<span class="v">$more</span>) { <span class="f">Say</span> <span class="s">'Developer Mode has been extended. Run this again within a month to keep it.'</span> }
+  <span class="k">else</span> { <span class="f">Say</span> <span class="s">'Developer Mode was not extended. On the TV, open the Developer Mode app and press EXTEND.'</span> }
+}</code></pre></section>
+<section class="part"><h2>Tidying up</h2><p>Shows what went wrong, if anything did, and deletes the files it no longer needs.</p><pre tabindex="0"><code>  <span class="k">catch</span> { <span class="f">Write-Host</span> <span class="s">"`n  $($_.Exception.Message)"</span> <span class="o">-ForegroundColor</span> Yellow }
+  <span class="k">finally</span> {
+    <span class="k">foreach</span> (<span class="v">$f</span> <span class="k">in</span> <span class="s">'none'</span>, <span class="s">'out'</span>, <span class="s">'err'</span>, <span class="s">'known'</span>, <span class="s">'Squid-LG.ipk'</span>) {
+      <span class="f">Remove-Item</span> <span class="s">"$dir\$f"</span> <span class="o">-Force</span> <span class="o">-ErrorAction</span> SilentlyContinue
+    }
+  }
+  <span class="f">Write-Host</span> <span class="s">''</span>
+}</code></pre></section>
+<section class="part"><h2>See it as plain text</h2><p><a href="./install.txt">install.txt</a> is the file that runs. This page is made from it.</p></section>
+</body>
+</html>

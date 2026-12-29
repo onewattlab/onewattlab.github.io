@@ -1,85 +1,222 @@
-# Puts Squid on an LG TV, or updates it. Made to be read: https://onewattlab.github.io/dev/squid-lg/
+# Puts Squid on an LG TV, or updates it.
+# The same script with colours and explanations: https://onewattlab.github.io/dev/squid-lg/script.html
 #
-# It uses only what Windows comes with (PowerShell and OpenSSH), needs no administrator, and changes no setting.
-# It talks to three places: onewattlab.github.io for the app, your TV, and LG to extend Developer Mode.
-# On this PC it keeps the TV's address and Developer Mode key in %LOCALAPPDATA%\Squid-LG, so that updating asks for nothing.
-# Delete that folder and nothing of it is left.
+# It uses only what comes with Windows (PowerShell and OpenSSH).
+# It needs no administrator, and changes no Windows settings.
 
 & {
-  $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
-  $from = 'https://onewattlab.github.io/dev/squid-lg'; $version = '0.28.1'; $sum = 'D5B5F25DBE47665F10BF26E61FFD8A93EA0B9EB21B62032DA75EA191337D14D2'; $id = 'com.onewattlab.squid'
-  $dir = Join-Path $env:LOCALAPPDATA 'Squid-LG'; $tools = Join-Path $env:SystemRoot 'System32\OpenSSH'; $ports = 9922, 9991
+  #== Settings
+  # Where Squid comes from, which version this is, and the fingerprint the download must match.
+  $from    = 'https://onewattlab.github.io/dev/squid-lg'
+  $version = '0.28.1'
+  $sum     = 'D5B5F25DBE47665F10BF26E61FFD8A93EA0B9EB21B62032DA75EA191337D14D2'
+  $id      = 'com.onewattlab.squid'
+  $dir     = Join-Path $env:LOCALAPPDATA 'Squid-LG'
+  $tools   = Join-Path $env:SystemRoot 'System32\OpenSSH'
+  $temp    = '/media/developer/temp/squid.ipk'
+  $ErrorActionPreference = 'Stop'
+  $ProgressPreference    = 'SilentlyContinue'
 
+  #== Messages
+  # How it talks to you, and how it stops when something is wrong.
   function Say($text) { Write-Host "  $text" }
-  function Stop-With($text, $detail) { throw ($text + $(if ($detail) { "`n  (" + "$detail".Trim() + ')' })) }
 
-  # Runs one of Windows' own OpenSSH programs. $in is a file to send; $until ends it early, when what it says matches
+  function Stop-With($text, $detail) {
+    if ($detail) { $text += "`n  (" + "$detail".Trim() + ')' }
+    throw $text
+  }
+
+  #== Talking to the TV
+  # Runs Windows' own ssh program, the standard way to send commands and files to another device.
+  # The older options are there because that is what LG TVs understand.
   function Run($program, $arguments, $in, $seconds = 60, $until) {
-    Set-Content -Path "$dir\none" -Value $null; if (-not $in) { $in = "$dir\none" }
-    $p = Start-Process -FilePath (Join-Path $tools $program) -ArgumentList $arguments -WorkingDirectory $dir -RedirectStandardInput $in -RedirectStandardOutput "$dir\out" -RedirectStandardError "$dir\err" -NoNewWindow -PassThru
-    $null = $p.Handle; $end = (Get-Date).AddSeconds($seconds); $said = ''
+    Set-Content -Path "$dir\none" -Value $null
+    if (-not $in) { $in = "$dir\none" }
+
+    $start = @{
+      FilePath               = Join-Path $tools $program
+      ArgumentList           = $arguments
+      WorkingDirectory       = $dir
+      RedirectStandardInput  = $in
+      RedirectStandardOutput = "$dir\out"
+      RedirectStandardError  = "$dir\err"
+      NoNewWindow            = $true
+      PassThru               = $true
+    }
+    $p    = Start-Process @start
+    $null = $p.Handle
+    $end  = (Get-Date).AddSeconds($seconds)
+
     while (-not $p.WaitForExit(300)) {
-      if ($until) { $said = Get-Content -Path "$dir\out" -Raw -ErrorAction SilentlyContinue; if ($said -match $until) { break } }
+      if ($until) {
+        $said = Get-Content -Path "$dir\out" -Raw -ErrorAction SilentlyContinue
+        if ($said -match $until) { break }
+      }
       if ((Get-Date) -gt $end) { break }
     }
-    $code = 1; if ($p.HasExited) { $p.WaitForExit(); $code = $p.ExitCode } else { $p.Kill(); $p.WaitForExit() }
-    [pscustomobject]@{ Code = $code; Out = [string](Get-Content -Path "$dir\out" -Raw); Err = [string](Get-Content -Path "$dir\err" -Raw) }
+
+    $code = 1
+    if ($p.HasExited) { $p.WaitForExit(); $code = $p.ExitCode }
+    else { $p.Kill(); $p.WaitForExit() }
+
+    [pscustomobject]@{
+      Code = $code
+      Out  = [string](Get-Content -Path "$dir\out" -Raw)
+      Err  = [string](Get-Content -Path "$dir\err" -Raw)
+    }
   }
+
   function Tv($command, $in, $seconds = 60, $until) {
-    $o = 'BatchMode=yes', 'ConnectTimeout=10', 'IdentitiesOnly=yes', 'LogLevel=ERROR', 'StrictHostKeyChecking=no', 'UserKnownHostsFile=known', 'HostKeyAlgorithms=+ssh-rsa', 'PubkeyAcceptedKeyTypes=+ssh-rsa', 'KexAlgorithms=+diffie-hellman-group14-sha1,diffie-hellman-group1-sha1'
+    $options = @(
+      'BatchMode=yes'
+      'ConnectTimeout=10'
+      'IdentitiesOnly=yes'
+      'LogLevel=ERROR'
+      'StrictHostKeyChecking=no'
+      'UserKnownHostsFile=known'
+      'HostKeyAlgorithms=+ssh-rsa'
+      'PubkeyAcceptedKeyTypes=+ssh-rsa'
+      'KexAlgorithms=+diffie-hellman-group14-sha1,diffie-hellman-group1-sha1'
+    )
+    $all = ($options | ForEach-Object { "-o $_" }) -join ' '
+    $say = $command.Replace('"', '\"')
     Remove-Item "$dir\known" -ErrorAction SilentlyContinue
-    Run 'ssh.exe' ("-F none -i key -p $($ports[0]) " + (($o | ForEach-Object { "-o $_" }) -join ' ') + " prisoner@$tv `"" + $command.Replace('"', '\"') + '"') $in $seconds $until
+    Run 'ssh.exe' "-F none -i key -p 9922 $all prisoner@$tv `"$say`"" $in $seconds $until
   }
-  function Listens($port) { $c = New-Object Net.Sockets.TcpClient; try { $c.ConnectAsync($tv, $port).Wait(4000) -and $c.Connected } catch { $false } finally { $c.Close() } }
+
+  function Test-Tv {
+    $c = New-Object Net.Sockets.TcpClient
+    try { $c.ConnectAsync($tv, 9922).Wait(4000) -and $c.Connected }
+    catch { $false }
+    finally { $c.Close() }
+  }
 
   try {
+    #== Getting ready
+    # Checks that Windows has OpenSSH, and makes one small folder of its own.
     Write-Host "`n  Squid $version for LG TVs`n" -ForegroundColor Yellow
-    if (-not (Test-Path "$tools\ssh.exe")) { Stop-With "This PC is missing Windows' OpenSSH Client. Open Settings, search for Optional features, add OpenSSH Client, then run this again." }
+    if (-not (Test-Path "$tools\ssh.exe")) {
+      Stop-With "This PC is missing Windows' OpenSSH Client. Open Settings, search for Optional features, add OpenSSH Client, then run this again."
+    }
     $null = New-Item -ItemType Directory -Force -Path $dir
 
-    # Which TV
-    $last = ''; if (Test-Path "$dir\tv.txt") { $last = (Get-Content "$dir\tv.txt" -Raw).Trim() }
-    $tv = (Read-Host $(if ($last) { "  TV's IP address (Enter for $last)" } else { "  TV's IP address, from the Developer Mode app" })).Trim(); if (-not $tv) { $tv = $last }
-    if ($tv -notmatch '^\d{1,3}(\.\d{1,3}){3}$') { Stop-With 'That is not an IP address. It looks like 192.168.1.20.' }
-    Say 'Looking for the TV...'
-    if (-not (Listens $ports[0])) { Stop-With "No answer from $tv. Check that the TV is on, Dev Mode Status is ON, and this PC is on the same network." }
+    #== Finding your TV
+    # Asks for the TV's address, and remembers it for next time.
+    $last = ''
+    if (Test-Path "$dir\tv.txt") { $last = (Get-Content "$dir\tv.txt" -Raw).Trim() }
+    $ask = "  TV's IP address, from the Developer Mode app"
+    if ($last) { $ask = "  TV's IP address (Enter for $last)" }
 
-    # Its key: kept from last time, or fetched from the TV and opened with the passphrase
-    $in = $false; if ($tv -eq $last -and (Test-Path "$dir\key")) { $in = (Tv 'echo squid').Out -match 'squid' }
+    $tv = (Read-Host $ask).Trim()
+    if (-not $tv) { $tv = $last }
+    if ($tv -notmatch '^\d{1,3}(\.\d{1,3}){3}$') {
+      Stop-With 'That is not an IP address. It looks like 192.168.1.20.'
+    }
+
+    Say 'Looking for the TV...'
+    if (-not (Test-Tv)) {
+      Stop-With "No answer from $tv. Check that the TV is on, Dev Mode Status is ON, and this PC is on the same network."
+    }
+
+    #== Being let in
+    # Your TV gives out a key, and the passphrase on its screen unlocks it.
+    # The key only works on your TV. It stays on this PC, so updating doesn't ask again.
+    $in = $false
+    if ($tv -eq $last -and (Test-Path "$dir\key")) {
+      $in = (Tv 'echo squid').Out -match 'squid'
+    }
+
     if (-not $in) {
-      $pass = (Read-Host '  Passphrase, from the Developer Mode app').Trim(); if ($pass -notmatch '^[A-Za-z0-9]{4,32}$') { Stop-With 'The passphrase is the six letters and numbers in the Developer Mode app.' }
-      try { $key = [string](New-Object Net.WebClient).DownloadString("http://${tv}:$($ports[1])/webos_rsa") } catch { Stop-With 'The TV did not give its key. Turn Key Server ON in the Developer Mode app, then run this again.' }
-      if ($key -notmatch 'PRIVATE KEY') { Stop-With 'The TV did not give its key. Turn Key Server OFF and ON again, then run this again.' }
-      Remove-Item "$dir\key" -Force -ErrorAction SilentlyContinue; [IO.File]::WriteAllText("$dir\key", $key.Replace("`r", '').Trim() + "`n")
-      if ((Run 'ssh-keygen.exe' "-p -P `"$pass`" -N `"`" -f key").Code -ne 0) { Remove-Item "$dir\key" -Force; Stop-With 'That passphrase did not work. Capital and small letters matter.' }
-      $try = Tv 'echo squid'; if ($try.Out -notmatch 'squid') { Remove-Item "$dir\key" -Force; Stop-With 'The TV did not let this PC in. Turn Key Server OFF and ON again, then run this again.' $try.Err }
+      $pass = (Read-Host '  Passphrase, from the Developer Mode app').Trim()
+      if ($pass -notmatch '^[A-Za-z0-9]{4,32}$') {
+        Stop-With 'The passphrase is the six letters and numbers in the Developer Mode app.'
+      }
+
+      try { $key = [string](New-Object Net.WebClient).DownloadString("http://${tv}:9991/webos_rsa") }
+      catch { Stop-With 'The TV did not give its key. Turn Key Server ON in the Developer Mode app, then run this again.' }
+      if ($key -notmatch 'PRIVATE KEY') {
+        Stop-With 'The TV did not give its key. Turn Key Server OFF and ON again, then run this again.'
+      }
+
+      Remove-Item "$dir\key" -Force -ErrorAction SilentlyContinue
+      [IO.File]::WriteAllText("$dir\key", $key.Replace("`r", '').Trim() + "`n")
+      if ((Run 'ssh-keygen.exe' "-p -P `"$pass`" -N `"`" -f key").Code -ne 0) {
+        Remove-Item "$dir\key" -Force
+        Stop-With 'That passphrase did not work. Capital and small letters matter.'
+      }
+
+      $try = Tv 'echo squid'
+      if ($try.Out -notmatch 'squid') {
+        Remove-Item "$dir\key" -Force
+        Stop-With 'The TV did not let this PC in. Turn Key Server OFF and ON again, then run this again.' $try.Err
+      }
       Set-Content -Path "$dir\tv.txt" -Value $tv
     }
 
-    # The app, exactly as it was published
-    Say 'Downloading Squid...'; $app = "$dir\Squid-LG.ipk"; Invoke-WebRequest -UseBasicParsing -Uri "$from/Squid-LG.ipk?v=$version" -OutFile $app
-    if ((Get-FileHash $app -Algorithm SHA256).Hash -ne $sum) { Stop-With 'The download is not complete, or a new version is just coming out. Try again in 10 minutes.' }
+    #== Downloading Squid
+    # Goes no further unless the file is exactly the one that was published.
+    Say 'Downloading Squid...'
+    $app = "$dir\Squid-LG.ipk"
+    Invoke-WebRequest -UseBasicParsing -Uri "$from/Squid-LG.ipk?v=$version" -OutFile $app
+    if ((Get-FileHash $app -Algorithm SHA256).Hash -ne $sum) {
+      Stop-With 'The download is not complete, or a new version is just coming out. Try again in 10 minutes.'
+    }
 
-    Say 'Sending it to the TV...'; $there = '/media/developer/temp/squid.ipk'
-    $sent = Tv "/bin/mkdir -p /media/developer/temp && /bin/cat > $there" $app 180
-    $md5 = (Get-FileHash $app -Algorithm MD5).Hash; if ((Tv "/usr/bin/md5sum $there").Out -notmatch $md5) { Stop-With 'It did not arrive on the TV in one piece. Run this again.' $sent.Err }
+    #== Sending it to the TV
+    # Copies the file over, then checks that it arrived in one piece.
+    Say 'Sending it to the TV...'
+    $sent = Tv "/bin/mkdir -p /media/developer/temp && /bin/cat > $temp" $app 180
+    $md5  = (Get-FileHash $app -Algorithm MD5).Hash
+    if ((Tv "/usr/bin/md5sum $temp").Out -notmatch $md5) {
+      Stop-With 'It did not arrive on the TV in one piece. Run this again.' $sent.Err
+    }
 
+    #== Installing it
+    # Asks the TV's own installer to do it, the same way LG's developer tools do.
     Say 'Installing...'
-    $r = Tv ("/usr/bin/luna-send-pub -i luna://com.webos.appInstallService/dev/install '" + '{"id":"com.ares.defaultName","ipkUrl":"' + $there + '","subscribe":true}' + "'") $null 180 '"state"\s*:\s*"[^"]*(installed|SUCCESS|FAILED)|"returnValue"\s*:\s*false'
-    $null = Tv "/bin/rm -f $there"
-    if ($r.Out -notmatch '"state"\s*:\s*"[^"]*(installed|SUCCESS)') { $why = ''; if ($r.Out -match '"(?:reason|errorText)"\s*:\s*"([^"]+)"') { $why = $Matches[1] }; Stop-With 'The TV did not install it. Restart the TV and run this again.' $why }
+    $install = '/usr/bin/luna-send-pub -i luna://com.webos.appInstallService/dev/install'
+    $what    = '{"id":"com.ares.defaultName","ipkUrl":"' + $temp + '","subscribe":true}'
+    $over    = '"state"\s*:\s*"[^"]*(installed|SUCCESS|FAILED)|"returnValue"\s*:\s*false'
+    $r       = Tv "$install '$what'" $null 180 $over
+    $null    = Tv "/bin/rm -f $temp"
 
-    # Opened once with the server's address, if the page gave one, so that nobody has to type it with a remote
-    $say = '{}'; if ("$squid" -match '^([\w.:/%-]+)(?:\|([\w.:/%-]+))?$') { $say = '{"at":"' + $Matches[1] + '","ask":"' + $Matches[2] + '"}' }
-    $null = Tv ("/usr/bin/luna-send-pub -n 1 luna://com.webos.applicationManager/launch '" + '{"id":"' + $id + '","params":' + $say + '}' + "'") $null 20
+    if ($r.Out -notmatch '"state"\s*:\s*"[^"]*(installed|SUCCESS)') {
+      $why = ''
+      if ($r.Out -match '"(?:reason|errorText)"\s*:\s*"([^"]+)"') { $why = $Matches[1] }
+      Stop-With 'The TV did not install it. Restart the TV and run this again.' $why
+    }
 
-    # What the Extend button in the Developer Mode app does
-    $more = $false; $token = (Tv '/bin/cat /var/luna/preferences/devmode_enabled').Out.Trim()
-    if ($token -match '^[0-9A-Za-z]{8,}$') { try { $more = (Invoke-RestMethod -UseBasicParsing -TimeoutSec 15 -Uri "https://developer.lge.com/secure/ResetDevModeSession.dev?sessionToken=$token").result -eq 'success' } catch { } }
+    #== Opening it
+    # Opens Squid, with the server address filled in if your link had one.
+    $with = '{}'
+    if ("$squid" -match '^([\w.:/%-]+)(?:\|([\w.:/%-]+))?$') {
+      $with = '{"at":"' + $Matches[1] + '","ask":"' + $Matches[2] + '"}'
+    }
+    $open = '/usr/bin/luna-send-pub -n 1 luna://com.webos.applicationManager/launch'
+    $null = Tv ("$open '" + '{"id":"' + $id + '","params":' + $with + "}'") $null 20
+
+    #== Extending Developer Mode
+    # Asks LG to start the time again, like EXTEND in the Developer Mode app.
+    $more  = $false
+    $token = (Tv '/bin/cat /var/luna/preferences/devmode_enabled').Out.Trim()
+    if ($token -match '^[0-9A-Za-z]{8,}$') {
+      try {
+        $lg   = "https://developer.lge.com/secure/ResetDevModeSession.dev?sessionToken=$token"
+        $more = (Invoke-RestMethod -UseBasicParsing -TimeoutSec 15 -Uri $lg).result -eq 'success'
+      } catch { }
+    }
 
     Write-Host "`n  Done. Squid $version is on your TV." -ForegroundColor Green
-    if ($more) { Say 'Developer Mode has been extended. Run this again within a month to keep it.' } else { Say 'Developer Mode was not extended. On the TV, open the Developer Mode app and press EXTEND.' }
-  } catch { Write-Host "`n  $($_.Exception.Message)" -ForegroundColor Yellow }
-  finally { foreach ($f in 'none', 'out', 'err', 'known', 'Squid-LG.ipk') { Remove-Item "$dir\$f" -Force -ErrorAction SilentlyContinue } }
+    if ($more) { Say 'Developer Mode has been extended. Run this again within a month to keep it.' }
+    else { Say 'Developer Mode was not extended. On the TV, open the Developer Mode app and press EXTEND.' }
+  }
+  #== Tidying up
+  # Shows what went wrong, if anything did, and deletes the files it no longer needs.
+  catch { Write-Host "`n  $($_.Exception.Message)" -ForegroundColor Yellow }
+  finally {
+    foreach ($f in 'none', 'out', 'err', 'known', 'Squid-LG.ipk') {
+      Remove-Item "$dir\$f" -Force -ErrorAction SilentlyContinue
+    }
+  }
   Write-Host ''
 }
