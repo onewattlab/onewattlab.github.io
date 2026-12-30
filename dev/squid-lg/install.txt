@@ -8,8 +8,8 @@
   #== Settings
   # Where Squid comes from, which version this is, and the fingerprint the download must match.
   $from    = 'https://onewattlab.github.io/dev/squid-lg'
-  $version = '0.28.1'
-  $sum     = 'D5B5F25DBE47665F10BF26E61FFD8A93EA0B9EB21B62032DA75EA191337D14D2'
+  $version = '0.28.3'
+  $sum     = 'CDC1CD8EDD07371974915AED2F1F2C3200221A5FF1F4398C53AB050AE75B0265'
   $id      = 'com.onewattlab.squid'
   $dir     = Join-Path $env:LOCALAPPDATA 'Squid-LG'
   $tools   = Join-Path $env:SystemRoot 'System32\OpenSSH'
