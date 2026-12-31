@@ -30,12 +30,14 @@ h2 { font-size: clamp(30px, 4vw, 42px); line-height: 1.12; letter-spacing: -.01e
 .key { display: inline-flex; align-items: center; min-height: 54px; padding: 0 24px; border-radius: 14px; background: var(--red); color: #fff; font-weight: 700; font-size: 19px; text-decoration: none; box-shadow: 0 5px 0 #b23d2f, inset 0 2px 0 #ffffff59; text-shadow: 0 1px 2px #8f2c20; }
 .key:hover { filter: brightness(1.04); }
 .key:active { transform: translateY(4px); box-shadow: 0 1px 0 #b23d2f; }
-.board { display: inline-flex; align-items: center; min-height: 54px; padding: 0 20px; border-radius: 11px; background: var(--board); color: var(--amber); font-weight: 700; box-shadow: inset 0 0 0 2px #3c4761; }
+.board { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; min-height: 54px; padding: 0 20px; border-radius: 11px; background: var(--board); color: var(--amber); font-weight: 700; box-shadow: inset 0 0 0 2px #3c4761; }
 .small { margin-top: 20px; color: var(--soft); font-size: 16px; }
 
 section { padding: 76px 0; }
 .how { background: var(--card); }
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; margin-top: 38px; }
+.board svg { width: 20px; height: 20px; }
+.board:hover { filter: brightness(1.2); }
 .steps img { width: 100%; border-radius: 22px; box-shadow: 0 10px 34px #22304a2b; border: 5px solid var(--board); }
 .steps h3 { font-size: 23px; margin: 20px 0 4px; }
 .steps p { color: var(--soft); }
