@@ -1,11 +1,11 @@
-// Akari: offline cache for this build (20261223185356)
+// Akari: offline cache for this build (20261231175048)
 // (other games share this site, so only ever clear caches named akari-)
-const CACHE = 'akari-20261223185356';
+const CACHE = 'akari-20261231175048';
 const FILES = [
   './',
-  './assets/index-R0LTZvue.js',
-  './assets/web-BftfcEzm.js',
-  './assets/web-BUeydHOo.js',
+  './assets/index-BYj8A6Fb.js',
+  './assets/web-BoAr904F.js',
+  './assets/web-BXT1a0yn.js',
   './fonts/JosefinSans.ttf',
   './icons/icon-180.png',
   './icons/icon-192.png',
